@@ -1,0 +1,9 @@
+{
+	"InternalServerError": "InternalServerError",
+	"Internal Server Error": "Internal Server Error",
+	"RequestInputValidationError": "RequestInputValidationError",
+	"Please check the request data": "Please check the request data",
+	"SomethingWentWrong": "SomethingWentWrong",
+	"Something Went Wrong": "Something Went Wrong",
+	"ReferenceError": "ReferenceError"
+}

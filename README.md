@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.com/grepruby/projects/client/after-hours/live-chance-sweep/game-engine-and-queue-workers.git
+git remote add origin https://gitlab.com/grepruby/projects/client/after-hours/live-chance/game-engine-and-queue-workers.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.com/grepruby/projects/client/after-hours/live-chance-sweep/game-engine-and-queue-workers/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.com/grepruby/projects/client/after-hours/live-chance/game-engine-and-queue-workers/-/settings/integrations)
 
 ## Collaborate with your team
 
