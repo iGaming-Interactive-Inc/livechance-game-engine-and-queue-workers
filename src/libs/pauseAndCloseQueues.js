@@ -5,6 +5,7 @@ import { demoQueue } from '../queues/demo.queue'
 import { emailQueue } from '../queues/email.queue'
 import { affiliateQueue } from '../queues/affiliates.queue'
 import Logger from './logger'
+import { xpQueue } from '../queues/xpQueues.queue'
 
 export default async function () {
   await crashGameQueue.pause(true)
@@ -24,6 +25,9 @@ export default async function () {
 
   await affiliateQueue.pause(true)
   await affiliateQueue.close()
+
+  await xpQueue.pause(true)
+  await xpQueue.close()
 
   Logger.info('Pause and Close Queues', { message: 'Paused all queues, exiting gracefully' })
 }

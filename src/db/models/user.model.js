@@ -187,12 +187,42 @@ export default (sequelize, DataTypes) => {
       type: DataTypes.BOOLEAN,
       allowNull: true,
       defaultValue: false
-    }
-    // rankingLevel: {
-    //   type: DataTypes.BIGINT,
-    //   allowNull: true
-    // }
-  }, {
+    },
+    customerId: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    level: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 1
+    },
+    currentXp: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+      defaultValue: 0
+    },
+    nextLevelXp: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+      defaultValue: 1000 // XP needed to reach level 2
+    },
+    lifetimeXp: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+      defaultValue: 0
+    },
+    rakeBackPercentage: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+      defaultValue: 0 // reserved for future feature
+    },
+    totalRakeBackEarned: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+      defaultValue: 0
+    },
+   }, {
     sequelize,
     underscored: true,
     tableName: 'users',
@@ -292,11 +322,6 @@ export default (sequelize, DataTypes) => {
       as: 'liveStreams',
       onDelete: 'CASCADE'
     })
-
-    // User.belongsTo(models.RankingLevel, {
-    //   foreignKey: 'rankingLevel',
-    //   as: 'userRank'
-    // })
   }
   return User
 }

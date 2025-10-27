@@ -9,6 +9,7 @@ import { emailQueue } from '../../queues/email.queue'
 import { affiliateQueue } from '../../queues/affiliates.queue'
 import { atomicRouletteQueue } from '../../queues/atomicRoulette.queue'
 import { atomicRouletteBetResolverQueue } from '../../queues/atomicRouletteBetResolver.queue'
+import { xpQueue } from '../../queues/xpQueues.queue'
 
 /**
  *
@@ -36,7 +37,8 @@ export default class DashboardController {
         new BullAdapter(crashGameBetResolverQueue),
         new BullAdapter(atomicRouletteQueue),
         new BullAdapter(atomicRouletteBetResolverQueue),
-        new BullAdapter(affiliateQueue)
+        new BullAdapter(affiliateQueue),
+        new BullAdapter(xpQueue)
       ],
       serverAdapter: serverAdapter
     })

@@ -160,3 +160,18 @@ export const ATOMIC_ROULETTE_BET_TYPES = {
   HOST_BET: 'HOST_BET', // A bet placed by a host
   USER_BET_ON_HOST_BOARD: 'USER_BET_ON_HOST_BOARD' // A bet placed by a user on a host's board
 }
+
+
+export const LEVELS = [
+  { level: 1, xp: 0, rakeBack: 0 },
+  { level: 2, xp: 1000, rakeBack: 0 },
+  { level: 3, xp: 10000, rakeBack: 0 },
+  { level: 4, xp: 100000, rakeBack: 3 },
+  { level: 5, xp: 1000000, rakeBack: 4 },
+  { level: 6, xp: 4500000, rakeBack: 5 },
+  { level: 7, xp: 12000000, rakeBack: 5 },
+  { level: 8, xp: 23000000, rakeBack: 5 },
+  { level: 9, xp: 58000000, rakeBack: 5 },
+  { level: 10, xp: 170000000, rakeBack: 5 },
+];
+
