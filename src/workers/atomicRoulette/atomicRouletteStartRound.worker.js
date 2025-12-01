@@ -28,30 +28,30 @@ class AtomicRouletteStartRoundWorker extends WorkerBase {
       // Check if `createdAt` exceeds 1 hour
       if (liveStream?.defaultStreamUrl) {
         const createdAt = serverDayjs(liveStream.createdAt)
-        const oneHourAgo = serverDayjs().subtract(10, 'hour')
-        if (createdAt.isBefore(oneHourAgo)) {
-          await atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_STOP_ROUND, {
-            roundId: result.roundId,
-            id: result.id,
-            userId,
-            meetingId
-          }, {
-            priority: 1,
-            jobId: `${JOB_ATOMIC_ROULETTE_STOP_ROUND}: UserId-${userId}-MeetingId-${meetingId}-RoundId-${result.id}`
-          })
+        // const oneHourAgo = serverDayjs().subtract(100, 'hour') // Extended to 100 hours
+        // if (createdAt.isBefore(oneHourAgo)) {
+        //   await atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_STOP_ROUND, {
+        //     roundId: result.roundId,
+        //     id: result.id,
+        //     userId,
+        //     meetingId
+        //   }, {
+        //     priority: 1,
+        //     jobId: `${JOB_ATOMIC_ROULETTE_STOP_ROUND}: UserId-${userId}-MeetingId-${meetingId}-RoundId-${result.id}`
+        //   })
 
-          host.betCount = 0
-          host.isLiveStreamingActive = false
-          liveStream.isLiveStreamActive = false
+        //   host.betCount = 0
+        //   host.isLiveStreamingActive = false
+        //   liveStream.isLiveStreamActive = false
 
-          await liveStream?.save({ transaction: hostSequelizetransaction })
-          await host?.save({ transaction: hostSequelizetransaction })
-          await hostSequelizetransaction?.commit()
-          AtomicRouletteEmitter.emitAtomicRouletteStreamEnded({ meetingId, message: 'strem ended' })
-          return
-        }
+        //   await liveStream?.save({ transaction: hostSequelizetransaction })
+        //   await host?.save({ transaction: hostSequelizetransaction })
+        //   await hostSequelizetransaction?.commit()
+        //   AtomicRouletteEmitter.emitAtomicRouletteStreamEnded({ meetingId, message: 'strem ended' })
+        //   return
+        // }
       }
-      if (host?.betCount >= 4 && !liveStream?.defaultStreamUrl) {
+      if (host?.betCount >= 400 && !liveStream?.defaultStreamUrl) { // Increased limit to 400 bets
         host.betCount = 0
         host.isLiveStreamingActive = false
         liveStream.isLiveStreamActive = false
