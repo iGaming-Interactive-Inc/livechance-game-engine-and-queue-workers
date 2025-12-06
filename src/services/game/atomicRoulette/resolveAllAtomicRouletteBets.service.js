@@ -27,7 +27,7 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
       sequelizeTransaction
     } = this.context
 
-    const { roundId, userId } = this.args
+    const { roundId, userId, isCreatorMode = false } = this.args
 
     try {
       const atomicRouletteRound = await AtomicRouletteRoundDetailModel.findOne({ where: { roundId, userId } })
@@ -41,7 +41,7 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           model: TransactionModel,
           as: 'transactions',
           where: {
-            transactionType: TRANSACTION_TYPES.BET
+            transactionType: isCreatorMode ? TRANSACTION_TYPES.CREATOR_MODE_BET : TRANSACTION_TYPES.BET
           },
           include: [{
             model: WalletModel,
@@ -106,30 +106,35 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           atomicRouletteBet.winningAmount = winningAmount
           atomicRouletteBet.winningNumber = atomicRouletteRound.winningNumber
 
-          await userWallet.reload({
-            lock: { level: sequelizeTransaction.LOCK.UPDATE, of: WalletModel },
-            transaction: sequelizeTransaction
-          })
+          if (!isCreatorMode) {
+            await userWallet.reload({
+              lock: { level: sequelizeTransaction.LOCK.UPDATE, of: WalletModel },
+              transaction: sequelizeTransaction
+            })
 
-          // Add 4-second delay before updating wallet and emitting balance
-          await new Promise(resolve => setTimeout(resolve, 4000))
+            // Add 4-second delay before updating wallet and emitting balance
+            await new Promise(resolve => setTimeout(resolve, 4000))
 
-          userWallet.amount = plus(userWallet.amount, winningAmount)
+            userWallet.amount = plus(userWallet.amount, winningAmount)
 
-          WalletEmitter.emitUserWalletBalance(userWallet?.toJSON(), userWallet.ownerId)
+            WalletEmitter.emitUserWalletBalance(userWallet?.toJSON(), userWallet.ownerId)
+          }
 
           await CreateCreditTransactionService.execute({
             gameId: DEFAULT_GAME_ID.ATOMIC_ROULETTE,
             userWallet,
             betData: atomicRouletteBet,
-            debitTransaction
+            debitTransaction,
+            isCreatorMode
           }, {
             ...this.context,
             sequelizeTransaction: childSequelizeTransaction
           })
 
           await atomicRouletteBet.save({ transaction: childSequelizeTransaction })
-          await userWallet.save({ transaction: childSequelizeTransaction })
+          if (!isCreatorMode) {
+            await userWallet.save({ transaction: childSequelizeTransaction })
+          }
         } catch (err) {
           await childSequelizeTransaction?.rollback()
         }

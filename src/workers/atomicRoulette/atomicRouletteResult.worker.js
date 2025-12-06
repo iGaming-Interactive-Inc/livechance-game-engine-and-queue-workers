@@ -13,6 +13,7 @@ class AtomicRouletteResultWorker extends WorkerBase {
     const sequelizeTransaction = await sequelize.transaction()
     try {
       const jobData = this.args.job.data
+      const isCreatorMode = jobData?.isCreatorMode || false
       const timerInstance = new Timer()
       const result = await GetAtomicRouletteRoundDetailByIdService.run({ roundState: ROULETTE_GAME_STATE.STARTED, userId: jobData.userId, roundId: jobData.roundId, meetingId: jobData.meetingId }, { dbModels: models, sequelize, sequelizeTransaction })
 
@@ -32,7 +33,8 @@ class AtomicRouletteResultWorker extends WorkerBase {
         atomicRouletteBetResolverQueue.add(JOB_ATOMIC_ROULETTE_RESOLVE_ALL_BETS, {
           roundId: jobData.roundId,
           userId: jobData.userId,
-          meetingId: jobData.meetingId
+          meetingId: jobData.meetingId,
+          isCreatorMode
         }, {
           priority: 1,
           jobId: `${JOB_ATOMIC_ROULETTE_RESOLVE_ALL_BETS}: UserId-${jobData.userId}-MeetingId-${jobData.meetingId}-RoundId-${jobData.id}`
@@ -42,7 +44,8 @@ class AtomicRouletteResultWorker extends WorkerBase {
           roundId: jobData.roundId,
           id: jobData.id,
           userId: jobData.userId,
-          meetingId: jobData.meetingId
+          meetingId: jobData.meetingId,
+          isCreatorMode
         }, {
           priority: 1,
           jobId: `${JOB_ATOMIC_ROULETTE_STOP_ROUND}: UserId-${jobData.userId}-MeetingId-${jobData.meetingId}-RoundId-${jobData.id}`

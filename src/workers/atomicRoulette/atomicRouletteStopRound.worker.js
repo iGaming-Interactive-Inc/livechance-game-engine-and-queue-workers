@@ -15,6 +15,7 @@ class AtomicRouletteStopRoundWorker extends WorkerBase {
     const hostSequelizetransaction = await sequelize.transaction()
     try {
       const jobData = this.args.job.data
+      const isCreatorMode = jobData?.isCreatorMode || false
 
       const result = await StopAtomicRouletteRoundService.run({ roundId: jobData.roundId, userId: jobData.userId, meetingId: jobData.meetingId }, { dbModels: models, sequelize, sequelizeTransaction })
 
@@ -25,7 +26,7 @@ class AtomicRouletteStopRoundWorker extends WorkerBase {
 
       const hostDetails = await GetHostLiveStreamingStateService.run({ userId: jobData.userId, meetingId: jobData.meetingId }, { dbModels: models, sequelize })
       if (hostDetails.isLiveStreamingActive) {
-        await atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_GAME_START_ROUND, { JOB_ATOMIC_ROULETTE_GAME_START_ROUND, userId: jobData.userId, meetingId: jobData.meetingId }, {
+        await atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_GAME_START_ROUND, { JOB_ATOMIC_ROULETTE_GAME_START_ROUND, userId: jobData.userId, meetingId: jobData.meetingId, isCreatorMode }, {
           priority: 1,
           delay: getDelayToNextInterval(),
           jobId: `${JOB_ATOMIC_ROULETTE_GAME_START_ROUND}: UserId-${jobData.userId}-MeetingId-${jobData.meetingId}-RoundId-${+jobData.id + 1}`

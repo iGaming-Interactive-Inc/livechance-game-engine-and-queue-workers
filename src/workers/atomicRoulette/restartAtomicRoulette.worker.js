@@ -8,12 +8,12 @@ import { getDelayToNextInterval } from '../../utils/atomicRoulette.utils'
 
 class RestartAtomicRouletteWorker extends WorkerBase {
   async run () {
-    const { userId, meetingId } = this.args.job.data
+    const { userId, meetingId, isCreatorMode = false } = this.args.job.data
 
     const result = await GetCurrentAtomicRouletteStateService.run({ userId, meetingId }, { dbModels: models, sequelize })
     if (!result) {
       const roundCount = await models.AtomicRouletteRoundDetail.count({ where: { userId } })
-      atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_GAME_START_ROUND, { JOB_ATOMIC_ROULETTE_GAME_START_ROUND, userId, meetingId }, {
+      atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_GAME_START_ROUND, { JOB_ATOMIC_ROULETTE_GAME_START_ROUND, userId, meetingId, isCreatorMode }, {
         priority: 1,
         delay: getDelayToNextInterval(),
         jobId: `${JOB_ATOMIC_ROULETTE_GAME_START_ROUND}: UserId-${userId}-MeetingId-${meetingId}-RoundId-${roundCount}`
@@ -34,7 +34,7 @@ class RestartAtomicRouletteWorker extends WorkerBase {
           await job.remove()
         }
 
-        atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_GAME_START_ROUND, { JOB_ATOMIC_ROULETTE_GAME_START_ROUND, userId, meetingId }, {
+        atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_GAME_START_ROUND, { JOB_ATOMIC_ROULETTE_GAME_START_ROUND, userId, meetingId, isCreatorMode }, {
           priority: 1,
           delay: getDelayToNextInterval(),
           jobId: `${JOB_ATOMIC_ROULETTE_GAME_START_ROUND}: UserId-${userId}-MeetingId-${meetingId}-RoundId-${+id + 1}`
@@ -48,7 +48,7 @@ class RestartAtomicRouletteWorker extends WorkerBase {
           await job.moveToFailed('Forced', true)
           await job.remove()
         }
-        atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_RESULT, { roundId, id, userId, meetingId }, {
+        atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_RESULT, { roundId, id, userId, meetingId, isCreatorMode }, {
           priority: 1,
           delay: getDelayToNextInterval() + (20 * 1000),
           jobId: `${JOB_ATOMIC_ROULETTE_RESULT}: UserId-${userId}-MeetingId-${meetingId}-RoundId-${id}`

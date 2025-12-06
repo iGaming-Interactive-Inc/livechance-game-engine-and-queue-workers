@@ -11,6 +11,7 @@ import { ATOMIC_ROULETTE_BET_TYPES } from '../../libs/constants'
 class AtomicRouletteStartTimerWorker extends WorkerBase {
   async run () {
     const jobData = this.args.job.data
+    const isCreatorMode = jobData?.isCreatorMode || false
     const timerInstance = new Timer()
 
     const bets = await GetAllAtomicRoulettePlacedBetsService.run({ roundId: jobData.roundId, betType: ATOMIC_ROULETTE_BET_TYPES.USER_BET }, { dbModels: models, sequelize })
@@ -24,7 +25,8 @@ class AtomicRouletteStartTimerWorker extends WorkerBase {
         roundId: jobData.roundId,
         id: jobData.id,
         userId: jobData.userId,
-        meetingId: jobData.meetingId
+        meetingId: jobData.meetingId,
+        isCreatorMode
       }, {
         priority: 1,
         jobId: `${JOB_ATOMIC_ROULETTE_RESULT}: UserId-${jobData.userId}-MeetingId-${jobData.meetingId}-RoundId-${jobData.id}`

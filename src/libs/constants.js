@@ -96,7 +96,11 @@ export const TRANSACTION_TYPES = {
   WIN: 'win',
   ROLLBACK: 'rollback',
   USER_BET_ON_HOST_BOARD: 'user_bet_on_host_board',
-  USER_WIN_ON_HOST_BOARD: 'user_win_on_host_board'
+  USER_WIN_ON_HOST_BOARD: 'user_win_on_host_board',
+  CREATOR_MODE_BET: 'creator_mode_bet',
+  CREATOR_MODE_WIN: 'creator_mode_win',
+  CREATOR_MODE_BET_ROLLBACK: 'creator_mode_bet_rollback',
+  CREATOR_MODE_LOST: 'creator_mode_lost'
 }
 
 export const PAYMENT_METHODS = {
@@ -166,7 +170,7 @@ export const LEVELS = [
   { level: 1, xp: 0, rakeBack: 0 },
   { level: 2, xp: 1000, rakeBack: 0 },
   { level: 3, xp: 10000, rakeBack: 0 },
-  { level: 4, xp: 100000, rakeBack: 3 },  
+  { level: 4, xp: 100000, rakeBack: 3 },
   { level: 5, xp: 1000000, rakeBack: 4 },
   { level: 6, xp: 4500000, rakeBack: 5 },
   { level: 7, xp: 12000000, rakeBack: 5 },
@@ -174,4 +178,3 @@ export const LEVELS = [
   { level: 9, xp: 58000000, rakeBack: 5 },
   { level: 10, xp: 170000000, rakeBack: 5 },
 ];
-

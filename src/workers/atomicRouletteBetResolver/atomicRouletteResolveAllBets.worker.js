@@ -16,7 +16,7 @@ class AtomicRouletteResolveAllBetsWorker extends WorkerBase {
       const bets = await GetAllAtomicRoulettePlacedBetsService.run({ ...this.args.job.data, betType: ATOMIC_ROULETTE_BET_TYPES.USER_BET }, { dbModels: models, sequelize })
       const hostBets = await GetAllAtomicRoulettePlacedBetsService.run({ ...this.args.job.data, betType: ATOMIC_ROULETTE_BET_TYPES.HOST_BET }, { dbModels: models, sequelize })
 
-      const { userId, meetingId } = this.args.job.data
+      const { userId, meetingId, isCreatorMode = false } = this.args.job.data
       const host = await models.User.findOne({
         where: { id: userId, isLiveStreamingActive: true },
         attributes: ['id', 'betCount'],

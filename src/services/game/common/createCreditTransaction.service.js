@@ -40,12 +40,22 @@ export default class CreateCreditTransactionService extends ServiceBase {
       gameId,
       userWallet,
       debitTransaction,
-      isNonCashAmount
+      isNonCashAmount,
+      isCreatorMode = false
     } = this.args
 
     let transactionData
 
     try {
+      const transactionStatus = betData.transactionType || (
+        isCreatorMode ? (
+          +betData.winningAmount > 0 ? TRANSACTION_TYPES.CREATOR_MODE_WIN : TRANSACTION_TYPES.CREATOR_MODE_LOST
+        ) : TRANSACTION_TYPES.WIN
+      )
+
+      // Determine transaction type based on creator mode
+      const transactionType = transactionStatus
+
       // Creating credit transaction entry for bet
       transactionData = await TransactionModel.create({
         actioneeId: betData.actioneeId ? betData.actioneeId : betData.userId,
@@ -54,10 +64,10 @@ export default class CreateCreditTransactionService extends ServiceBase {
         amount: +betData.winningAmount,
         betId: betData.id,
         gameId,
-        transactionType: betData.transactionType ? betData.transactionType : TRANSACTION_TYPES.WIN,
+        transactionType,
         success: true,
         paymentMethod: PAYMENT_METHODS.GAME,
-        transactionId: `${PAYMENT_METHODS.GAME}-${TRANSACTION_TYPES.WIN}-${gameId}-${betData.id}`,
+        transactionId: `${PAYMENT_METHODS.GAME}-${transactionType}-${gameId}-${betData.id}`,
         debitTransactionId: debitTransaction.transactionId,
         status: TRANSACTION_STATUS.SUCCESS,
         isNonCashAmount: isNonCashAmount || false

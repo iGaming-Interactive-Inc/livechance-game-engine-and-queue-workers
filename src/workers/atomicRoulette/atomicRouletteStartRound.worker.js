@@ -11,7 +11,7 @@ class AtomicRouletteStartRoundWorker extends WorkerBase {
     const sequelizeTransaction = await sequelize.transaction()
     const hostSequelizetransaction = await sequelize.transaction()
     try {
-      const { userId, meetingId } = this.args.job.data
+      const { userId, meetingId, isCreatorMode = false } = this.args.job.data
       const result = await StartAtomicRouletteRoundService.run({ userId, meetingId }, { dbModels: models, sequelize, sequelizeTransaction })
       const host = await models.User.findOne({
         where: { id: userId },
@@ -66,7 +66,8 @@ class AtomicRouletteStartRoundWorker extends WorkerBase {
           roundId: result.roundId,
           id: result.id,
           userId,
-          meetingId
+          meetingId,
+          isCreatorMode
         }, {
           priority: 1,
           jobId: `${JOB_ATOMIC_ROULETTE_STOP_ROUND}: UserId-${userId}-MeetingId-${meetingId}-RoundId-${result.id}`
@@ -80,7 +81,8 @@ class AtomicRouletteStartRoundWorker extends WorkerBase {
         userId,
         meetingId,
         roundId: result.roundId,
-        id: result.id
+        id: result.id,
+        isCreatorMode
       }, {
         priority: 1,
         jobId: `${JOB_ATOMIC_ROULETTE_START_TIMER}: UserId-${userId}-MeetingId-${meetingId}-RoundId-${result.id}`

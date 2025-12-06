@@ -17,7 +17,7 @@ export default class AtomicRouletteController {
    * @memberof AtomicRouletteController
    */
   static restartAtomicRoulette (req, res, next) {
-    atomicRouletteQueue.add(JOB_RESTART_ATOMIC_ROULETTE, { userId: req.body.userId, meetingId: req.body.meetingId }, {
+    atomicRouletteQueue.add(JOB_RESTART_ATOMIC_ROULETTE, { userId: req.body.userId, meetingId: req.body.meetingId, isCreatorMode: req.body?.isCreatorMode || false }, {
       priority: 1
     })
     res.sendStatus(200)
