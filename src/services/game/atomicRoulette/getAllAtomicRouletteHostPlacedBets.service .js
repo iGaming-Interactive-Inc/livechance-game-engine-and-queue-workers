@@ -23,7 +23,7 @@ export default class GetAllAtomicRouletteHostPlacedBetsService extends ServiceBa
 
     const bets = await AtomicRouletteBetModel.findAll({
       where: whereCondition,
-      // useMaster: true,  //use in production
+      useMaster: true,  //use in production
       attributes: ['id', 'actioneeType', 'actioneeId', 'gameId', 'roundId', 'betDetails', 'betAmount', 'winningNumber', 'winningAmount', 'result', 'currencyId', 'betType']
     })
 

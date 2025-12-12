@@ -25,7 +25,7 @@ export default class GetAllAtomicRoulettePlacedBetsService extends ServiceBase {
 
     const bets = await AtomicRouletteBetModel.findAll({
       where: filterWithdrawRequest,
-      // useMaster: true,  //use in production
+      useMaster: true,  //use in production
       include: {
         model: UserModel,
         as: 'user'
