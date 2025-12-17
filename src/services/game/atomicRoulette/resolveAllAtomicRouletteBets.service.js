@@ -111,12 +111,11 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
               lock: { level: sequelizeTransaction.LOCK.UPDATE, of: WalletModel },
               transaction: sequelizeTransaction
             })
-
-            // Add 4-second delay before updating wallet and emitting balance
-            await new Promise(resolve => setTimeout(resolve, 4000))
-
+          }
+          // Add 4-second delay before updating wallet and emitting balance
+          await new Promise(resolve => setTimeout(resolve, 4000))
+          if (!isCreatorMode) {
             userWallet.amount = plus(userWallet.amount, winningAmount)
-
             WalletEmitter.emitUserWalletBalance(userWallet?.toJSON(), userWallet.ownerId)
           }
 
