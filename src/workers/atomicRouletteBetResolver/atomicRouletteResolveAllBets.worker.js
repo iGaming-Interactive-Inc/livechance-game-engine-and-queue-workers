@@ -1,3 +1,4 @@
+import { Op } from 'sequelize'
 import models, { sequelize } from '../../db/models'
 import { ATOMIC_ROULETTE_BET_TYPES } from '../../libs/constants'
 import '../../libs/setUpGraceFullShutDown'
@@ -14,7 +15,9 @@ class AtomicRouletteResolveAllBetsWorker extends WorkerBase {
       const result = await ResolveAllAtomicRouletteBetsService.run(this.args.job.data, { dbModels: models, sequelize, sequelizeTransaction })
 
       const bets = await GetAllAtomicRoulettePlacedBetsService.run({ ...this.args.job.data, betType: ATOMIC_ROULETTE_BET_TYPES.USER_BET }, { dbModels: models, sequelize })
-      const hostBets = await GetAllAtomicRoulettePlacedBetsService.run({ ...this.args.job.data, betType: ATOMIC_ROULETTE_BET_TYPES.HOST_BET }, { dbModels: models, sequelize })
+      const hostBets = await GetAllAtomicRoulettePlacedBetsService.run({ ...this.args.job.data,
+        betType: { [Op.or]: [ATOMIC_ROULETTE_BET_TYPES.HOST_BET, ATOMIC_ROULETTE_BET_TYPES.HOST_BET_CREATOR_MODE] }
+       }, { dbModels: models, sequelize })
 
       const { userId, meetingId, isCreatorMode = false } = this.args.job.data
       const host = await models.User.findOne({

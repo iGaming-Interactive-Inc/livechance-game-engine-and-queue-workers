@@ -38,7 +38,7 @@ export default class ResolveAllAtomicRouletteHostBetsService extends ServiceBase
         where: {
           roundId,
           result: BET_RESULT.PENDING,
-          betType: { [Sequelize.Op.or]: [ATOMIC_ROULETTE_BET_TYPES.HOST_BET, ATOMIC_ROULETTE_BET_TYPES.USER_BET_ON_HOST_BOARD] }
+          betType: { [Sequelize.Op.or]: [ATOMIC_ROULETTE_BET_TYPES.HOST_BET, ATOMIC_ROULETTE_BET_TYPES.USER_BET_ON_HOST_BOARD, ATOMIC_ROULETTE_BET_TYPES.HOST_BET_CREATOR_MODE] }
         },
         include: [{
           model: TransactionModel,
