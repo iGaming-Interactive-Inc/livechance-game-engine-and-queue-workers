@@ -1,6 +1,6 @@
 import Bull from 'bull'
 import Redis from 'ioredis'
-import queueWorkerRedisClient from '../libs/queueWorkerRedisClient'
+import queueWorkerRedisClient from "../libs/queueWorkerRedisClient"
 
 const opts = {
   createClient: function (type, opts) {

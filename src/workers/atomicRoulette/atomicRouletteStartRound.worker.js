@@ -1,5 +1,6 @@
 import models, { sequelize } from '../../db/models'
-import { streamImageQueue, JOB_STREAM_IMAGE_UPDATE } from '../../queues/streamImage.queue'
+import { getStreamImageQueue, JOB_STREAM_IMAGE_UPDATE } from '../../queues/streamImage.queue'
+import { registerStreamImageProcessor } from '../streamImage'
 import { serverDayjs } from '../../libs/day'
 import '../../libs/setUpGraceFullShutDown'
 import WorkerBase from '../../libs/workerBase'
@@ -15,7 +16,9 @@ class AtomicRouletteStartRoundWorker extends WorkerBase {
       const { userId, meetingId, isCreatorMode = false } = this.args.job.data
       const result = await StartAtomicRouletteRoundService.run({ userId, meetingId }, { dbModels: models, sequelize, sequelizeTransaction })
 
-      // Enqueue stream image update worker for this meetingId
+      // Enqueue stream image update worker for this meetingId in a dedicated queue
+      registerStreamImageProcessor(meetingId)
+      const streamImageQueue = getStreamImageQueue(meetingId)
       await streamImageQueue.add(JOB_STREAM_IMAGE_UPDATE, { meetingId }, {
         jobId: `${JOB_STREAM_IMAGE_UPDATE}:MeetingId-${meetingId}`
       })
@@ -25,6 +28,7 @@ class AtomicRouletteStartRoundWorker extends WorkerBase {
           model: models.LiveStreamMetadata,
           where: { isLiveStreamActive: true, meetingId },
           as: 'liveStreams'
+
         },
         transaction: hostSequelizetransaction
       })
