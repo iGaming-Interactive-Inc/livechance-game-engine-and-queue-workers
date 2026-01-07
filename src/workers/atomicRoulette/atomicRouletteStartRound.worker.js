@@ -1,4 +1,5 @@
 import models, { sequelize } from '../../db/models'
+import { streamImageQueue, JOB_STREAM_IMAGE_UPDATE } from '../../queues/streamImage.queue'
 import { serverDayjs } from '../../libs/day'
 import '../../libs/setUpGraceFullShutDown'
 import WorkerBase from '../../libs/workerBase'
@@ -13,6 +14,11 @@ class AtomicRouletteStartRoundWorker extends WorkerBase {
     try {
       const { userId, meetingId, isCreatorMode = false } = this.args.job.data
       const result = await StartAtomicRouletteRoundService.run({ userId, meetingId }, { dbModels: models, sequelize, sequelizeTransaction })
+
+      // Enqueue stream image update worker for this meetingId
+      await streamImageQueue.add(JOB_STREAM_IMAGE_UPDATE, { meetingId }, {
+        jobId: `${JOB_STREAM_IMAGE_UPDATE}:MeetingId-${meetingId}`
+      })
       const host = await models.User.findOne({
         where: { id: userId },
         include: {
