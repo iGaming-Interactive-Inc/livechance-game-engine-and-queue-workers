@@ -32,13 +32,19 @@ class AtomicRouletteResolveAllBetsWorker extends WorkerBase {
         },
         transaction: hostSequelizetransaction
       })
-      if (!hostBets?.length) {
-        host.betCount += 1
-        await host.save({ transaction: hostSequelizetransaction })
-      } else {
-        host.betCount = 0
-        await host.save({ transaction: hostSequelizetransaction })
+
+      // Only update betCount if host is still streaming
+      // (stream might have ended by the time this worker runs)
+      if (host) {
+        if (!hostBets?.length) {
+          host.betCount += 1
+          await host.save({ transaction: hostSequelizetransaction })
+        } else {
+          host.betCount = 0
+          await host.save({ transaction: hostSequelizetransaction })
+        }
       }
+
       await hostSequelizetransaction?.commit()
 
       AtomicRouletteEmitter.emitAtomicRoulettePlacedBets({ bets, meetingId: this.args.job.data.meetingId })

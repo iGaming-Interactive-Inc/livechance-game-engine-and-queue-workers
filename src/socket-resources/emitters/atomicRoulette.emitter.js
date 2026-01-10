@@ -53,6 +53,8 @@ const atomicRouletteRoundStartedSchema = {
     userId: { $ref: '/atomicRouletteRoundDetail.json#/properties/userId' },
     roundState: { $ref: '/atomicRouletteRoundDetail.json#/properties/roundState' },
     roundSignature: { $ref: '/atomicRouletteRoundDetail.json#/properties/roundSignature' },
+    serverSeedHash: { $ref: '/atomicRouletteRoundDetail.json#/properties/serverSeedHash' },
+    nextServerSeedHash: { $ref: '/atomicRouletteRoundDetail.json#/properties/nextServerSeedHash' },
     createdAt: { $ref: '/atomicRouletteRoundDetail.json#/properties/createdAt' }
   }
 }

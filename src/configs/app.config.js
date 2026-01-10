@@ -276,6 +276,15 @@ const config = convict({
       default: '',
       env: 'VEGAS_SOFTWARE_GAME_LAUNCH_BASE_URL'
     }
+  },
+
+  atomic_roulette_game: {
+    default_client_seed: {
+      doc: 'Default client seed for atomic roulette game',
+      format: String,
+      default: 'default_client_seed',
+      env: 'ATOMIC_ROULETTE_DEFAULT_CLIENT_SEED'
+    }
   }
 })
 

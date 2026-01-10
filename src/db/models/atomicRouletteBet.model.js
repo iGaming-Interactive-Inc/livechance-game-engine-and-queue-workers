@@ -69,6 +69,23 @@ export default (sequelize, DataTypes) => {
     xpProcessedAt: {
       type: DataTypes.DATE,
       allowNull: true
+    },
+    clientSeed: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    serverSeed: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    nonce: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: 0
+    },
+    nextServerSeedHash: {
+      type: DataTypes.STRING,
+      allowNull: true
     }
   }, {
     sequelize,

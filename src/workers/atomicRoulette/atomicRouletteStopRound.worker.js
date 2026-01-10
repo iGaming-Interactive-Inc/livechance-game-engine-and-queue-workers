@@ -42,7 +42,7 @@ class AtomicRouletteStopRoundWorker extends WorkerBase {
       if (!hostSequelizetransaction.finished) {
         await hostSequelizetransaction.rollback()
       }
-      console.log(err)
+      console.error('Error in AtomicRouletteStopRoundWorker:', err)
       throw err
     } finally {
       if (!sequelizeTransaction.finished) {
