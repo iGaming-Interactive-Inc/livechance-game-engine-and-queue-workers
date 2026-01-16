@@ -222,6 +222,13 @@ const config = convict({
     env: 'APP_USER_BACKEND_URL'
   },
 
+  admin_backend_url: {
+    doc: 'Admin backend base URL for internal API calls',
+    format: String,
+    default: 'http://localhost:9102',
+    env: 'ADMIN_BACKEND_URL'
+  },
+
   user_backend: {
     ws_url: {
       doc: 'Web socket url of the User backend',

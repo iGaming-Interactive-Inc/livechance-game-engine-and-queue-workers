@@ -6,6 +6,7 @@ import WalletEmitter from '../../../socket-resources/emitters/wallet.emitter'
 import { ROULETTE_BET_TYPES, ROULETTE_RULES } from '../../../utils/atomicRoulette.utils'
 import CreateCreditTransactionService from '../common/createCreditTransaction.service'
 import GameSettingsService from '../common/gameSettings.service'
+import iBankrollHelper from '../../../helpers/iBankroll.helper'
 
 /**
  *
@@ -137,8 +138,40 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           if (!isCreatorMode || (isCreatorMode && +atomicRouletteBet.userId !== +userId)) {
             await userWallet.save({ transaction: childSequelizeTransaction })
           }
+
+          await childSequelizeTransaction?.commit()
+
+          // Publish to iBankroll after transaction is committed (non-blocking)
+          console.log('✌️debitTransaction?.transactionId --->', debitTransaction?.transactionId);
+          console.log('✌️isCreatorMode --->', isCreatorMode);
+          if (!isCreatorMode && debitTransaction?.transactionId) {
+            // Capture balances before and after
+            const balance_before = minus(userWallet.amount, winningAmount);
+            const balance_after = userWallet.amount;
+            const status = 'settled';
+            iBankrollHelper.publishCasinoBetFromTransaction(debitTransaction.transactionId, {
+              amount: betAmount,
+              payout: winningAmount,
+              balance_before,
+              balance_after,
+              status,
+              provider_response: {
+                winning_number: atomicRouletteRound.winningNumber,
+                bet_result: result,
+                winning_amount: winningAmount,
+                bet_details: betDetails
+              },
+              round_closed: true,
+              game_round_id: roundId
+            }).catch(err => {
+              // Already logged in helper, just catch to prevent unhandled promise rejection
+              this.log.warn('iBankroll publish failed (non-critical)', { error: err.message })
+            })
+          }
         } catch (err) {
-          await childSequelizeTransaction?.rollback()
+          if (!childSequelizeTransaction?.finished) {
+            await childSequelizeTransaction?.rollback()
+          }
         }
 
         return atomicRouletteBet

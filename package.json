@@ -30,6 +30,7 @@
     "ajv-formats": "2.1.1",
     "ajv-i18n": "4.2.0",
     "ajv-keywords": "5.1.0",
+    "axios": "^1.13.2",
     "body-parser": "1.19.1",
     "bull": "4.8.3",
     "convict": "6.2.1",
