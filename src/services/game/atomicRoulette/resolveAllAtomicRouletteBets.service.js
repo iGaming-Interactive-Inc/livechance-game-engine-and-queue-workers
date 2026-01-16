@@ -1,3 +1,4 @@
+import { Op } from 'sequelize'
 import { minus, plus, times } from 'number-precision'
 import { BET_RESULT, DEFAULT_GAME_ID, TRANSACTION_TYPES } from '../../../libs/constants'
 import ServiceBase from '../../../libs/serviceBase'
@@ -41,7 +42,9 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           model: TransactionModel,
           as: 'transactions',
           where: {
-            transactionType: isCreatorMode ? TRANSACTION_TYPES.CREATOR_MODE_BET : TRANSACTION_TYPES.BET
+            transactionType: {
+              [Op.or]: [TRANSACTION_TYPES.CREATOR_MODE_BET, TRANSACTION_TYPES.BET]
+            }
           },
           include: [{
             model: WalletModel,
