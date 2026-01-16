@@ -109,7 +109,7 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           atomicRouletteBet.winningAmount = winningAmount
           atomicRouletteBet.winningNumber = atomicRouletteRound.winningNumber
 
-          if (!isCreatorMode) {
+          if (!isCreatorMode || (isCreatorMode && +atomicRouletteBet.userId !== +userId)) {
             await userWallet.reload({
               lock: { level: sequelizeTransaction.LOCK.UPDATE, of: WalletModel },
               transaction: sequelizeTransaction
@@ -117,7 +117,7 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           }
           // Add 4-second delay before updating wallet and emitting balance
           await new Promise(resolve => setTimeout(resolve, 4000))
-          if (!isCreatorMode) {
+          if (!isCreatorMode || (isCreatorMode && +atomicRouletteBet.userId !== +userId)) {
             userWallet.amount = plus(userWallet.amount, winningAmount)
             WalletEmitter.emitUserWalletBalance(userWallet?.toJSON(), userWallet.ownerId)
           }
@@ -134,7 +134,7 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           })
 
           await atomicRouletteBet.save({ transaction: childSequelizeTransaction })
-          if (!isCreatorMode) {
+          if (!isCreatorMode || (isCreatorMode && +atomicRouletteBet.userId !== +userId)) {
             await userWallet.save({ transaction: childSequelizeTransaction })
           }
         } catch (err) {
