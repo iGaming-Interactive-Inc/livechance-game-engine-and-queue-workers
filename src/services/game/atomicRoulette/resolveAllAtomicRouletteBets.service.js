@@ -142,14 +142,12 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           await childSequelizeTransaction?.commit()
 
           // Publish to iBankroll after transaction is committed (non-blocking)
-          console.log('✌️debitTransaction?.transactionId --->', debitTransaction?.transactionId);
-          console.log('✌️isCreatorMode --->', isCreatorMode);
           if (!isCreatorMode && debitTransaction?.transactionId) {
             // Capture balances before and after
             const balance_before = minus(userWallet.amount, winningAmount);
             const balance_after = userWallet.amount;
             const status = 'settled';
-              iBankrollHelper.publishCasinoBetFromTransaction(debitTransaction.transactionId, {
+              iBankrollHelper.publishCasinoBetFromTransaction(atomicRouletteBet.transactionId, {
                 amount: betAmount,
                 payout: winningAmount,
                 balance_before,

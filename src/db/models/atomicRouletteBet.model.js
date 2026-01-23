@@ -86,6 +86,12 @@ export default (sequelize, DataTypes) => {
     nextServerSeedHash: {
       type: DataTypes.STRING,
       allowNull: true
+    },
+    transactionId: {
+      type: DataTypes.UUID,
+      allowNull: false,
+      defaultValue: DataTypes.UUIDV4,
+      unique: true
     }
   }, {
     sequelize,
@@ -134,7 +140,7 @@ export default (sequelize, DataTypes) => {
     AtomicRouletteBet.belongsTo(models.Currency, { as: 'currency', foreignKey: 'currencyId' })
     AtomicRouletteBet.belongsTo(models.Game, { as: 'game', foreignKey: 'gameId' })
     AtomicRouletteBet.hasMany(models.Transaction, { as: 'transactions', foreignKey: 'betId', constraints: false, scope: { gameId: DEFAULT_GAME_ID.ATOMIC_ROULETTE } })
-    AtomicRouletteBet.belongsTo(models.LiveStreamMetadata, { as: 'meeting', foreignKey: 'meetingId' })
+    AtomicRouletteBet.belongsTo(models.LiveStreamMetadata, { as: 'meeting', foreignKey: 'meetingId', targetKey: 'meetingId' })
   }
 
   return AtomicRouletteBet
