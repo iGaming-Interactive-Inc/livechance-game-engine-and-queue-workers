@@ -51,7 +51,8 @@ class AtomicRouletteStartRoundWorker extends WorkerBase {
         //   return
         // }
       }
-      if (host?.betCount >= 400 && !liveStream?.defaultStreamUrl) { // Increased limit to 400 bets
+      // Code to stop stream after 10 bets if not placing any bets
+      if (host?.betCount >= 10 && !liveStream?.defaultStreamUrl) { 
         host.betCount = 0
         host.isLiveStreamingActive = false
         liveStream.isLiveStreamActive = false
