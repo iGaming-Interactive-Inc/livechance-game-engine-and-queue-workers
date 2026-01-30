@@ -1,6 +1,6 @@
 import { Op } from 'sequelize'
 import { minus, plus, times } from 'number-precision'
-import { BET_RESULT, DEFAULT_GAME_ID, TRANSACTION_TYPES } from '../../../libs/constants'
+import { ATOMIC_ROULETTE_RTP, BET_RESULT, DEFAULT_GAME_ID, TRANSACTION_TYPES } from '../../../libs/constants'
 import ServiceBase from '../../../libs/serviceBase'
 import WalletEmitter from '../../../socket-resources/emitters/wallet.emitter'
 import { ROULETTE_BET_TYPES, ROULETTE_RULES } from '../../../utils/atomicRoulette.utils'
@@ -153,6 +153,7 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
                 balance_before,
                 balance_after,
                 status,
+                edge: 100 - Number(ATOMIC_ROULETTE_RTP),
                 provider_response: {
                   game: 'atomic_roulette',
                   round_id: roundId,

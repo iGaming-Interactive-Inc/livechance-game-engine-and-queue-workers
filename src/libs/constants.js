@@ -179,3 +179,6 @@ export const LEVELS = [
   { level: 9, xp: 58000000, rakeBack: 5 },
   { level: 10, xp: 170000000, rakeBack: 5 },
 ];
+
+
+export const ATOMIC_ROULETTE_RTP = 94.74;
