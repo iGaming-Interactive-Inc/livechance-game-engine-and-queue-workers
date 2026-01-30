@@ -1,7 +1,7 @@
 workflow:
   rules:
-    - if: $CI_COMMIT_BRANCH == "staging" || $CI_COMMIT_BRANCH == "production" || 
-         ($CI_PIPELINE_SOURCE == 'merge_request_event' && 
+    - if: $CI_COMMIT_BRANCH == "staging" || $CI_COMMIT_BRANCH == "production" ||
+         ($CI_PIPELINE_SOURCE == 'merge_request_event' &&
           ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "production"))
 variables:
   DOCKER_HOST: "unix:///var/run/docker.sock"
@@ -62,3 +62,26 @@ push-to-ecr:
     - docker push "$ECR_BASE_URI:$Commit_SHA"
     - docker builder prune -f
     - docker image rm -f "$ECR_BASE_URI:$Commit_SHA" "$ECR_BASE_URI:latest"
+
+  script:
+    - Commit_SHA=$(git rev-parse HEAD)
+    - Commit_MSG=$(git log -1 --pretty=%s | tr '\n' ' ')
+    - Commit_SHORT=$(git rev-parse --short HEAD)
+    - BUILD_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+    - echo "Writing build-info.json"
+
+    - |
+      cat <<EOF > build-info.json
+      {
+        "service": "game-engine-and-queue-workers",
+        "environment": "$ENVIRONMENT",
+        "commit_sha": "$Commit_SHA",
+        "commit_sha_short": "$Commit_SHORT",
+        "commit_message": "$Commit_MSG",
+        "build_time": "$BUILD_TIME",
+        "image": "$ECR_BASE_URI:$Commit_SHA"
+      }
+      EOF
+
+    - aws s3 cp build-info.json s3://livechance-stage-storage/build-info/$ENVIRONMENT.json
