@@ -84,4 +84,4 @@ push-to-ecr:
       }
       EOF
 
-    - aws s3 cp build-info.json s3://livechance-stage-codepipeline-bucket/livechance-stage-que/build-info/$ENVIRONMENT.json
+    - aws s3 cp build-info.json s3://$S3_BUCKET/build-info/$ENVIRONMENT.json
