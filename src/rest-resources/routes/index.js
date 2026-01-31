@@ -13,6 +13,10 @@ import dashboardRoutes from './dashboard.routes'
 
 const router = express.Router()
 
+// // Configure AWS region if provided via env
+// if (process.env.AWS_S3_REGION) {
+//   AWS.config.update({ region: process.env.AWS_S3_REGION })
+// }
 const s3 = new AWS.S3()
 const BUILD_INFO_BUCKET = process.env.BUILD_INFO_BUCKET
 const ENVIRONMENT = process.env.NODE_ENV // or your env naming logic
