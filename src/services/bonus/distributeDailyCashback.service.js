@@ -142,7 +142,7 @@ export default class DistributeDailyCashbackService extends ServiceBase {
             bonusId: bonusSettingsInfo.id,
             userId: user.id,
             bonusType: BONUS_TYPES.CASHBACK,
-            bonusAmount: parseFloat(cashbackAmount.toFixed(2)),
+            bonusAmount: parseFloat(cashbackAmount?.toFixed(2)) || 0,
             status: BONUS_STATUS.READY_TO_CLAIM,
             expiresAt: expiryDate,
             wageringStatus: WAGERING_STATUS.COMPLETE,
@@ -163,13 +163,14 @@ export default class DistributeDailyCashbackService extends ServiceBase {
         const bonusTransactionObj = {
           actioneeType: USER_TYPES.USER,
           actioneeId: user.id,
-          amount: bonusSettingsInfo.directBonusAmount,
+          amount: bonusSettingsInfo?.directBonusAmount || 0,
           status: 'success',
           transactionType: bonusSettingsInfo.bonusType,
           targetWalletId: userWallet.id,
           currencyId: userWallet.currencyId,
           paymentMethod: PAYMENT_METHODS.BONUS,
-          isSuccess: true
+          isSuccess: true,
+          comments: 'distributing daily cash backs if any'
         }
 
         const bonusTransaction = await PaymentTransactionModel.create(bonusTransactionObj, { transaction: sequelizeTransaction })
