@@ -42,10 +42,13 @@ router.get('/build-info', basicAuthenticationMiddleware, async (req, res) => {
       Bucket: BUILD_INFO_BUCKET,
       Key: key
     }).promise()
+    console.log('✌️data --->', data)
 
     const buildInfo = JSON.parse(data.Body.toString('utf-8'))
+    console.log('✌️buildInfo --->', buildInfo)
     res.json(buildInfo)
   } catch (err) {
+    console.log('✌️err --->', err)
     res.status(503).json({
       error: 'build_info_unavailable'
     })
