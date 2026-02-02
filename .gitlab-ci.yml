@@ -19,7 +19,7 @@ build-job:
   script:
     - ls -la
     - Commit_SHA=$(git rev-parse HEAD)
-    - docker system prune -f
+      #- docker system prune -f
     # - echo "Commit SHA: $Commit_SHA"
     - docker build -t "$ECR_BASE_URI:$Commit_SHA" .
     - docker save "$ECR_BASE_URI:$Commit_SHA" > image.tar
@@ -60,7 +60,7 @@ push-to-ecr:
     - docker tag "$ECR_BASE_URI:$Commit_SHA" "$ECR_BASE_URI:latest"
     - docker push "$ECR_BASE_URI:latest"
     - docker push "$ECR_BASE_URI:$Commit_SHA"
-    - docker builder prune -f
+      #- docker builder prune -f
     - docker image rm -f "$ECR_BASE_URI:$Commit_SHA" "$ECR_BASE_URI:latest"
 
   script:
