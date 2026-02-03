@@ -1,5 +1,4 @@
 
-import AWS from 'aws-sdk'
 import express from 'express'
 import onHealthCheck from '../../libs/onHealthCheck'
 import basicAuthenticationMiddleware from '../middlewares/basicAuthentication.middleware'
@@ -10,16 +9,14 @@ import atomicRouletteRoutes from './atomicRoulette.routes'
 import bonusRoutes from './bonus.routes'
 import crashGameRoutes from './crashGame.routes'
 import dashboardRoutes from './dashboard.routes'
+import { GetObjectCommand } from '@aws-sdk/client-s3'
+import { streamToString } from '../../utils/aws.util'
+import s3 from '../../configs/aws.config'
 
 const router = express.Router()
 
-// // Configure AWS region if provided via env
-// if (process.env.AWS_S3_REGION) {
-//   AWS.config.update({ region: process.env.AWS_S3_REGION })
-// }
-const s3 = new AWS.S3()
 const BUILD_INFO_BUCKET = process.env.BUILD_INFO_BUCKET
-const ENVIRONMENT = process.env.NODE_ENV // or your env naming logic
+const ENVIRONMENT = process.env.NODE_ENV
 
 router.use('/crash-game', basicAuthenticationMiddleware, crashGameRoutes)
 router.use('/atomic-roulette', signatureVerificationMiddleWare, atomicRouletteRoutes)
@@ -38,24 +35,28 @@ router.get('/health-check', async (req, res, next) => {
   }
 })
 
-router.get('/build-info', basicAuthenticationMiddleware, async (req, res) => {
+router.get('/build-info', async (req, res) => {
   try {
     const key = `build-info/${ENVIRONMENT}.json`
 
-    const data = await s3.getObject({
+    const command = new GetObjectCommand({
       Bucket: BUILD_INFO_BUCKET,
       Key: key
-    }).promise()
-    console.log('✌️data --->', data)
+    })
 
-    const buildInfo = JSON.parse(data.Body.toString('utf-8'))
-    console.log('✌️buildInfo --->', buildInfo)
+    const data = await s3.send(command)
+
+    const body = await streamToString(data.Body)
+    const buildInfo = JSON.parse(body)
+    // remove image from response payload
+    if (buildInfo && typeof buildInfo === 'object') {
+      delete buildInfo.image
+    }
+
     res.json(buildInfo)
   } catch (err) {
-    console.log('✌️err --->', err)
-    res.status(503).json({
-      error: 'build_info_unavailable'
-    })
+    console.error('build-info error:', err)
+    res.status(503).json({ error: 'build_info_unavailable' })
   }
 })
 
