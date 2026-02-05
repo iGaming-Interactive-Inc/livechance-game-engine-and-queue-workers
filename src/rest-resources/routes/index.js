@@ -15,7 +15,7 @@ import s3 from '../../configs/aws.config'
 
 const router = express.Router()
 
-const BUILD_INFO_BUCKET = process.env.BUILD_INFO_BUCKET
+const BUILD_INFO_BUCKET = process.env.AWS_S3_BUCKET_NAME
 const ENVIRONMENT = process.env.NODE_ENV
 
 router.use('/crash-game', basicAuthenticationMiddleware, crashGameRoutes)
@@ -35,9 +35,10 @@ router.get('/health-check', async (req, res, next) => {
   }
 })
 
-router.get('/build-info', async (req, res) => {
+router.get('/build-info', async (req, res, next) => {
   try {
     const key = `build-info/${ENVIRONMENT}.json`
+    console.log('✌️key --->', key)
 
     const command = new GetObjectCommand({
       Bucket: BUILD_INFO_BUCKET,
@@ -45,6 +46,7 @@ router.get('/build-info', async (req, res) => {
     })
 
     const data = await s3.send(command)
+    console.log('✌️data --->', data)
 
     const body = await streamToString(data.Body)
     const buildInfo = JSON.parse(body)
@@ -52,9 +54,10 @@ router.get('/build-info', async (req, res) => {
     if (buildInfo && typeof buildInfo === 'object') {
       delete buildInfo.image
     }
-
+    console.log('✌️buildInfo --->', buildInfo)
     res.json(buildInfo)
   } catch (err) {
+    console.log('✌️err --->', err)
     console.error('build-info error:', err)
     res.status(503).json({ error: 'build_info_unavailable' })
   }
