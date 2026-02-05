@@ -63,7 +63,7 @@ push-to-ecr:
       #- docker builder prune -f
     - docker image rm -f "$ECR_BASE_URI:$Commit_SHA" "$ECR_BASE_URI:latest"
 
-  script:
+    #Build information saving script
     - Commit_SHA=$(git rev-parse HEAD)
     - Commit_MSG=$(git log -1 --pretty=%s | tr '\n' ' ')
     - Commit_SHORT=$(git rev-parse --short HEAD)
