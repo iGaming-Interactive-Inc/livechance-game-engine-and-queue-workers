@@ -165,6 +165,7 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
                 },
                 round_closed: true,
                 game_type: 'atomic_roulette',
+                provider_type: 'roulette'
               }).catch(err => {
                 // Already logged in helper, just catch to prevent unhandled promise rejection
                 this.log.warn('iBankroll publish failed (non-critical)', { error: err.message })
