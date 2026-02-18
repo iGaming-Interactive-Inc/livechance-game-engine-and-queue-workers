@@ -1,6 +1,6 @@
 import { Op } from 'sequelize'
 import { minus, plus, times } from 'number-precision'
-import { ATOMIC_ROULETTE_RTP, BET_RESULT, DEFAULT_GAME_ID, TRANSACTION_TYPES } from '../../../libs/constants'
+import { ATOMIC_ROULETTE_BET_TYPES, ATOMIC_ROULETTE_RTP, BET_RESULT, DEFAULT_GAME_ID, TRANSACTION_TYPES } from '../../../libs/constants'
 import ServiceBase from '../../../libs/serviceBase'
 import WalletEmitter from '../../../socket-resources/emitters/wallet.emitter'
 import { ROULETTE_BET_TYPES, ROULETTE_RULES } from '../../../utils/atomicRoulette.utils'
@@ -110,7 +110,9 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           atomicRouletteBet.winningAmount = winningAmount
           atomicRouletteBet.winningNumber = atomicRouletteRound.winningNumber
 
-          if (!isCreatorMode || (isCreatorMode && +atomicRouletteBet.userId !== +userId)) {
+          // Skip wallet updates only for host's own creator-mode bets (fake SC)
+          const isCreatorModeBet = atomicRouletteBet.betType === ATOMIC_ROULETTE_BET_TYPES.HOST_BET_CREATOR_MODE && +atomicRouletteBet.userId === +userId
+          if (!isCreatorModeBet) {
             await userWallet.reload({
               lock: { level: sequelizeTransaction.LOCK.UPDATE, of: WalletModel },
               transaction: sequelizeTransaction
@@ -118,7 +120,7 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           }
           // Add 4-second delay before updating wallet and emitting balance
           await new Promise(resolve => setTimeout(resolve, 4000))
-          if (!isCreatorMode || (isCreatorMode && +atomicRouletteBet.userId !== +userId)) {
+          if (!isCreatorModeBet) {
             userWallet.amount = plus(userWallet.amount, winningAmount)
             WalletEmitter.emitUserWalletBalance(userWallet?.toJSON(), userWallet.ownerId)
           }
@@ -128,21 +130,21 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
             userWallet,
             betData: atomicRouletteBet,
             debitTransaction,
-            isCreatorMode
+            isCreatorMode: isCreatorModeBet
           }, {
             ...this.context,
             sequelizeTransaction: childSequelizeTransaction
           })
 
           await atomicRouletteBet.save({ transaction: childSequelizeTransaction })
-          if (!isCreatorMode || (isCreatorMode && +atomicRouletteBet.userId !== +userId)) {
+          if (!isCreatorModeBet) {
             await userWallet.save({ transaction: childSequelizeTransaction })
           }
 
           await childSequelizeTransaction?.commit()
 
           // Publish to iBankroll after transaction is committed (non-blocking)
-          if (!isCreatorMode && debitTransaction?.transactionId) {
+          if (!isCreatorModeBet && debitTransaction?.transactionId) {
             // Capture balances before and after
             const balance_before = minus(userWallet.amount, winningAmount);
             const balance_after = userWallet.amount;
