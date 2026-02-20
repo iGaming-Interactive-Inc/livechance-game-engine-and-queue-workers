@@ -1,5 +1,4 @@
 import models, { sequelize } from '../../db/models'
-import { serverDayjs } from '../../libs/day'
 import '../../libs/setUpGraceFullShutDown'
 import WorkerBase from '../../libs/workerBase'
 import { atomicRouletteQueue, JOB_ATOMIC_ROULETTE_START_TIMER, JOB_ATOMIC_ROULETTE_STOP_ROUND } from '../../queues/atomicRoulette.queue'
@@ -27,7 +26,7 @@ class AtomicRouletteStartRoundWorker extends WorkerBase {
 
       // Check if `createdAt` exceeds 1 hour
       if (liveStream?.defaultStreamUrl) {
-        const createdAt = serverDayjs(liveStream.createdAt)
+        // const createdAt = serverDayjs(liveStream.createdAt)
         // const oneHourAgo = serverDayjs().subtract(100, 'hour') // Extended to 100 hours
         // if (createdAt.isBefore(oneHourAgo)) {
         //   await atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_STOP_ROUND, {
@@ -52,30 +51,30 @@ class AtomicRouletteStartRoundWorker extends WorkerBase {
         // }
       }
       // Code to stop stream after 10 bets if not placing any bets
-      // if (host?.betCount >= 10 && !liveStream?.defaultStreamUrl) {
-      //   host.betCount = 0
-      //   host.isLiveStreamingActive = false
-      //   liveStream.isLiveStreamActive = false
-      //   liveStream.updatedAt = new Date()
-      //   liveStream.endTime = new Date()
+      if (host?.betCount >= 10 && !liveStream?.defaultStreamUrl) {
+        host.betCount = 0
+        host.isLiveStreamingActive = false
+        liveStream.isLiveStreamActive = false
+        liveStream.updatedAt = new Date()
+        liveStream.endTime = new Date()
 
       //   await liveStream?.save({ transaction: hostSequelizetransaction })
       //   await host?.save({ transaction: hostSequelizetransaction })
       //   await hostSequelizetransaction?.commit()
 
-      //   await atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_STOP_ROUND, {
-      //     roundId: result.roundId,
-      //     id: result.id,
-      //     userId,
-      //     meetingId,
-      //     isCreatorMode
-      //   }, {
-      //     priority: 1,
-      //     jobId: `${JOB_ATOMIC_ROULETTE_STOP_ROUND}: UserId-${userId}-MeetingId-${meetingId}-RoundId-${result.id}`
-      //   })
-      //   AtomicRouletteEmitter.emitAtomicRouletteStreamEnded({ meetingId, message: 'strem ended' })
-      //   return
-      // }
+        await atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_STOP_ROUND, {
+          roundId: result.roundId,
+          id: result.id,
+          userId,
+          meetingId,
+          isCreatorMode
+        }, {
+          priority: 1,
+          jobId: `${JOB_ATOMIC_ROULETTE_STOP_ROUND}: UserId-${userId}-MeetingId-${meetingId}-RoundId-${result.id}`
+        })
+        AtomicRouletteEmitter.emitAtomicRouletteStreamEnded({ meetingId, message: 'stream ended' })
+        return
+      }
       AtomicRouletteEmitter.emitAtomicRouletteRoundStarted({ result, meetingId })
 
       await atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_START_TIMER, {

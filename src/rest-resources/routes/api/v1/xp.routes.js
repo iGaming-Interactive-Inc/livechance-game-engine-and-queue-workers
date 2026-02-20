@@ -5,7 +5,6 @@ import requestValidationMiddleware from '../../../middlewares/requestValidation.
 import XpController from '../../../controllers/xp.controller'
 import responseValidationMiddleware from '../../../middlewares/responseValidation.middleware'
 
-
 const xpRoutes = express.Router()
 
 xpRoutes

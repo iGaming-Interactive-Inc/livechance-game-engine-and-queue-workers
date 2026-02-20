@@ -1,4 +1,6 @@
 import { atomicRouletteQueue, JOB_RESTART_ATOMIC_ROULETTE } from '../../queues/atomicRoulette.queue'
+import { sendResponse } from '../../helpers/response.helpers'
+import EndAtomicRouletteStreamFromAdminService from '../../services/game/atomicRoulette/endAtomicRouletteStreamFromAdmin.service'
 
 /**
  *
@@ -21,5 +23,14 @@ export default class AtomicRouletteController {
       priority: 1
     })
     res.sendStatus(200)
+  }
+
+  static async endStreamFromAdmin (req, res, next) {
+    try {
+      const { result, successful, errors } = await EndAtomicRouletteStreamFromAdminService.execute(req.body, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
   }
 }

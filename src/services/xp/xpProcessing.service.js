@@ -1,5 +1,5 @@
 export default async function processXpJob (data) {
-  const { userId, totalXpEarned, game, betId } = data
+  const { userId, totalXpEarned } = data
   const { User } = global.dbModels // or use injected context
 
   try {
