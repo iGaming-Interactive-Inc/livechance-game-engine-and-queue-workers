@@ -12,7 +12,11 @@ import ServiceBase from '../../../libs/serviceBase'
 export default class GetAllAtomicRouletteHostPlacedBetsService extends ServiceBase {
   async run () {
     const {
-      dbModels: { AtomicRouletteBet: AtomicRouletteBetModel, User: UserModel, Host: HostModel }
+      dbModels: {
+        AtomicRouletteBet: AtomicRouletteBetModel,
+        User: UserModel,
+        Host: HostModel
+      }
     } = this.context
 
     const whereCondition = {

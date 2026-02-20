@@ -48,9 +48,11 @@ export default class CreateCreditTransactionService extends ServiceBase {
 
     try {
       const transactionStatus = betData.transactionType || (
-        isCreatorMode ? (
-          +betData.winningAmount > 0 ? TRANSACTION_TYPES.CREATOR_MODE_WIN : TRANSACTION_TYPES.CREATOR_MODE_LOST
-        ) : TRANSACTION_TYPES.WIN
+        isCreatorMode
+          ? (
+              +betData.winningAmount > 0 ? TRANSACTION_TYPES.CREATOR_MODE_WIN : TRANSACTION_TYPES.CREATOR_MODE_LOST
+            )
+          : TRANSACTION_TYPES.WIN
       )
 
       // Determine transaction type based on creator mode

@@ -90,6 +90,11 @@ export default (sequelize, DataTypes) => {
       allowNull: true,
       defaultValue: true
     },
+    whitelisted: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true
+    },
     selfExclusion: {
       type: DataTypes.STRING,
       allowNull: true
@@ -136,11 +141,11 @@ export default (sequelize, DataTypes) => {
       defaultValue: false
     },
     referralCode: {
-      type: DataTypes.STRING,
+      type: DataTypes.STRING, // This is the unique referral code generated for this user
       allowNull: true
     },
     referrerCode: {
-      type: DataTypes.STRING,
+      type: DataTypes.STRING, // This is the referral code of the user who referred this user
       allowNull: true
     },
     affiliatedBy: {
@@ -166,8 +171,12 @@ export default (sequelize, DataTypes) => {
       allowNull: false
     },
     sumsubKycStatus: {
-      type: DataTypes.STRING,
-      allowNull: true
+      type: DataTypes.JSONB,
+      allowNull: true,
+      defaultValue: {
+        basicKyc: '',
+        advancedKyc: ''
+      }
     },
     applicantId: {
       type: DataTypes.STRING,
@@ -221,8 +230,8 @@ export default (sequelize, DataTypes) => {
       type: DataTypes.FLOAT,
       allowNull: false,
       defaultValue: 0
-    },
-   }, {
+    }
+  }, {
     sequelize,
     underscored: true,
     tableName: 'users',
@@ -322,6 +331,10 @@ export default (sequelize, DataTypes) => {
       as: 'liveStreams',
       onDelete: 'CASCADE'
     })
+    // User.belongsTo(models.RankingLevel, {
+    //   foreignKey: 'rankingLevel',
+    //   as: 'userRank'
+    // })
   }
   return User
 }

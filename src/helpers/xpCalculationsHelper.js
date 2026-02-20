@@ -3,7 +3,7 @@ export const calculateUserXp = async (UserModel, { userId, totalXpEarned, game, 
     const user = await UserModel.findByPk(userId)
     if (!user) return { message: `User not found: ${userId}` }
 
-    const updatedXp = parseFloat((user.currentXp || 0) + totalXpEarned).toFixed(4);
+    const updatedXp = parseFloat((user.currentXp || 0) + totalXpEarned).toFixed(4)
     let newLevel = user.level || 1
 
     // XP thresholds (can be moved to config later)

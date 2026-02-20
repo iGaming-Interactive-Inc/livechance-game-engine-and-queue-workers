@@ -1,6 +1,6 @@
-import ServiceBase from '../../../libs/serviceBase'
 import { Sequelize } from '../../../db/models'
 import { ROULETTE_GAME_STATE } from '../../../libs/constants'
+import ServiceBase from '../../../libs/serviceBase'
 
 /**
  *
@@ -11,12 +11,11 @@ import { ROULETTE_GAME_STATE } from '../../../libs/constants'
  */
 export default class StopAtomicRouletteRoundService extends ServiceBase {
   async run () {
+    const {
+      dbModels: { AtomicRouletteRoundDetail: AtomicRouletteRoundDetailModel },
+      sequelizeTransaction
+    } = this.context
     try {
-      const {
-        dbModels: { AtomicRouletteRoundDetail: AtomicRouletteRoundDetailModel },
-        sequelizeTransaction
-      } = this.context
-
       const roundDetail = await AtomicRouletteRoundDetailModel.findOne({
         where: {
           roundId: this.args.roundId,

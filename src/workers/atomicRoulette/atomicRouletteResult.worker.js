@@ -165,7 +165,6 @@ class AtomicRouletteResultWorker extends WorkerBase {
       // If we reach here, timer completed successfully
       // Commit the transaction with all changes
       await sequelizeTransaction.commit()
-
     } catch (err) {
       console.error('Error in AtomicRouletteResultWorker:', err)
       if (!sequelizeTransaction.finished) {

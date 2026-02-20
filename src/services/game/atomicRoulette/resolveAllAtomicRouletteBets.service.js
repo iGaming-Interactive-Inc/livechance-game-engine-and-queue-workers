@@ -146,32 +146,32 @@ export default class ResolveAllAtomicRouletteBetsService extends ServiceBase {
           // Publish to iBankroll after transaction is committed (non-blocking)
           if (!isCreatorModeBet && debitTransaction?.transactionId) {
             // Capture balances before and after
-            const balance_before = minus(userWallet.amount, winningAmount);
-            const balance_after = userWallet.amount;
-            const status = 'settled';
-              iBankrollHelper.publishCasinoBetFromTransaction(atomicRouletteBet.transactionId, {
-                amount: betAmount,
-                payout: winningAmount,
-                balance_before,
-                balance_after,
-                status,
-                edge: 100 - Number(ATOMIC_ROULETTE_RTP),
-                provider_response: {
-                  game: 'atomic_roulette',
-                  round_id: roundId,
-                  category: 'normal',
-                  winning_number: atomicRouletteRound.winningNumber,
-                  bet_result: result,
-                  winning_amount: winningAmount,
-                  bet_details: betDetails
-                },
-                round_closed: true,
-                game_type: 'atomic_roulette',
-                provider_type: 'roulette'
-              }).catch(err => {
-                // Already logged in helper, just catch to prevent unhandled promise rejection
-                this.log.warn('iBankroll publish failed (non-critical)', { error: err.message })
-              })
+            const balance_before = minus(userWallet.amount, winningAmount)
+            const balance_after = userWallet.amount
+            const status = 'settled'
+            iBankrollHelper.publishCasinoBetFromTransaction(atomicRouletteBet.transactionId, {
+              amount: betAmount,
+              payout: winningAmount,
+              balance_before,
+              balance_after,
+              status,
+              edge: 100 - Number(ATOMIC_ROULETTE_RTP),
+              provider_response: {
+                game: 'atomic_roulette',
+                round_id: roundId,
+                category: 'normal',
+                winning_number: atomicRouletteRound.winningNumber,
+                bet_result: result,
+                winning_amount: winningAmount,
+                bet_details: betDetails
+              },
+              round_closed: true,
+              game_type: 'atomic_roulette',
+              provider_type: 'roulette'
+            }).catch(err => {
+              // Already logged in helper, just catch to prevent unhandled promise rejection
+              this.log.warn('iBankroll publish failed (non-critical)', { error: err.message })
+            })
           }
         } catch (err) {
           if (!childSequelizeTransaction?.finished) {

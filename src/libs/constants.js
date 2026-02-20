@@ -166,7 +166,6 @@ export const ATOMIC_ROULETTE_BET_TYPES = {
   HOST_BET_CREATOR_MODE: 'HOST_BET_CREATOR_MODE' // A bet placed by a host in creator mode
 }
 
-
 export const LEVELS = [
   { level: 1, xp: 0, rakeBack: 0 },
   { level: 2, xp: 1000, rakeBack: 0 },
@@ -177,8 +176,7 @@ export const LEVELS = [
   { level: 7, xp: 12000000, rakeBack: 5 },
   { level: 8, xp: 23000000, rakeBack: 5 },
   { level: 9, xp: 58000000, rakeBack: 5 },
-  { level: 10, xp: 170000000, rakeBack: 5 },
-];
+  { level: 10, xp: 170000000, rakeBack: 5 }
+]
 
-
-export const ATOMIC_ROULETTE_RTP = 94.74;
+export const ATOMIC_ROULETTE_RTP = 94.74
