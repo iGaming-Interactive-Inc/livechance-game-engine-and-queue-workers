@@ -41,6 +41,12 @@ export default (sequelize, DataTypes) => {
       type: DataTypes.DATE,
       allowNull: true
     },
+    activeGameId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+      field: 'active_game_id'
+    },
     updatedAt: {
       type: DataTypes.DATE,
       allowNull: true

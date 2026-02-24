@@ -17,7 +17,8 @@ export default class GetHostLiveStreamingStateService extends ServiceBase {
         model: LiveStreamMetadataModel,
         where: { meetingId: this.args.meetingId, isLiveStreamActive: true },
         as: 'liveStreams',
-        required: true
+        required: true,
+        attributes: ['activeGameId']
       },
       attributes: ['isLiveStreamingActive']
     })

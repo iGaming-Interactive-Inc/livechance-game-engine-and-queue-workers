@@ -25,7 +25,9 @@ class AtomicRouletteStopRoundWorker extends WorkerBase {
       await removeAllData(betCacheKey)
 
       const hostDetails = await GetHostLiveStreamingStateService.run({ userId: jobData.userId, meetingId: jobData.meetingId }, { dbModels: models, sequelize })
-      if (hostDetails.isLiveStreamingActive) {
+      const activeGameId = hostDetails?.liveStreams?.[0]?.activeGameId
+      if (hostDetails.isLiveStreamingActive && activeGameId) {
+        // Stream is live AND a game is selected — continue the loop
         await atomicRouletteQueue.add(JOB_ATOMIC_ROULETTE_GAME_START_ROUND, { JOB_ATOMIC_ROULETTE_GAME_START_ROUND, userId: jobData.userId, meetingId: jobData.meetingId, isCreatorMode }, {
           priority: 1,
           delay: getDelayToNextInterval(),
